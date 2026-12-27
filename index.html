@@ -1,0 +1,1207 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="payme" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#00f0ff" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./91919191919191919.jpg?v=6" />
+  <link rel="apple-touch-icon-precomposed" sizes="180x180" href="./91919191919191919.jpg?v=6" />
+  <link rel="icon" type="image/jpeg" sizes="180x180" href="./91919191919191919.jpg?v=6" />
+  <title>payme</title>
+  <style>
+    :root {
+      --hero-bg: linear-gradient(180deg, #00d8e8 0%, #00c4c7 65%, #00b2b8 100%);
+      --accent: #00c4c7;
+      --accent-dark: #009fa3;
+      --bg: #0c1117;
+      --card: #151d26;
+      --text: #eef3f8;
+      --muted: #8c9aa9;
+      --border: #253140;
+      --success: #00b894;
+      --danger: #e74c3c;
+    }
+
+    body.light {
+      --bg: #f3f6f8;
+      --card: #ffffff;
+      --text: #141c24;
+      --muted: #74818e;
+      --border: #e5eaef;
+    }
+
+    body[data-theme="payme"] { --hero-bg: linear-gradient(180deg, #00d8e8 0%, #00c4c7 65%, #00b2b8 100%); --accent: #00c4c7; --accent-dark: #009fa3; }
+    body[data-theme="ocean"] { --hero-bg: linear-gradient(160deg, #0099ff 0%, #0066cc 100%); --accent: #0088ee; --accent-dark: #0066cc; }
+    body[data-theme="violet"] { --hero-bg: linear-gradient(160deg, #7c4dff 0%, #4a148c 100%); --accent: #7c4dff; --accent-dark: #5e35b1; }
+    body[data-theme="emerald"] { --hero-bg: linear-gradient(160deg, #00c853 0%, #00796b 100%); --accent: #00b248; --accent-dark: #00796b; }
+    body[data-theme="obsidian"] { --hero-bg: linear-gradient(160deg, #242b35 0%, #0f1318 100%); --accent: #00d2d3; --accent-dark: #009da6; }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; min-height: 100dvh; overscroll-behavior-y: none; -webkit-text-size-adjust: 100%; }
+    body { background: #070a0e; color: var(--text); display: flex; justify-content: center; transition: background .25s, color .25s; }
+    body.light { background: #dfe5ea; }
+    body.fs-mode { background: #000; }
+    button:active { transform: scale(.97); }
+
+    .toast-wrap {
+      position: fixed;
+      top: calc(12px + env(safe-area-inset-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-140%);
+      width: calc(100% - 28px);
+      max-width: 396px;
+      z-index: 600;
+      pointer-events: none;
+      transition: transform .32s cubic-bezier(.22,1,.36,1), opacity .25s ease;
+      opacity: 0;
+    }
+    .toast-wrap.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .toast-box {
+      background: rgba(20, 28, 36, 0.94);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.16);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.32);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .splash-screen {
+      position: fixed; inset: 0; z-index: 500;
+      background: #00f0ff;
+      display: flex; align-items: center; justify-content: center;
+      transition: opacity .35s ease, visibility .35s ease;
+    }
+    .splash-screen.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .payme-arrow-logo {
+      position: relative;
+      background: #ffffff;
+      color: #0b131b;
+      font-weight: 900;
+      font-style: italic;
+      font-size: 40px;
+      letter-spacing: -1.5px;
+      padding: 12px 34px 12px 24px;
+      border-radius: 12px;
+      box-shadow: 0 10px 26px rgba(0, 75, 92, 0.14);
+      line-height: 1;
+    }
+    .payme-arrow-logo::after {
+      content: "";
+      position: absolute;
+      right: -18px;
+      top: 50%;
+      transform: translateY(-50%);
+      border-top: 22px solid transparent;
+      border-bottom: 22px solid transparent;
+      border-left: 20px solid #ffffff;
+    }
+
+    .phone-frame {
+      width: 100%; max-width: 430px; min-height: 100dvh; background: var(--bg);
+      position: relative; overflow-x: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.18);
+      display: flex; flex-direction: column;
+    }
+    body.fs-mode .phone-frame { max-width: 100vw; width: 100vw; border-radius: 0; box-shadow: none; }
+
+    .ptr { height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; gap: 8px; color: #fff; font-size: 13px; font-weight: 700; background: rgba(0,0,0,.14); transition: height .2s ease; }
+    .ptr.show { height: 48px; }
+    .spinner { width: 16px; height: 16px; border: 2.5px solid rgba(255,255,255,.35); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .scroll-area { flex: 1; padding-bottom: calc(88px + env(safe-area-inset-bottom)); overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+    .hero {
+      background: var(--hero-bg);
+      color: #fff;
+      padding-top: calc(14px + env(safe-area-inset-top));
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      overflow: hidden;
+    }
+    .hero-inner { padding: 0 16px 18px; }
+    .top-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+    .avatar-btn { width: 38px; height: 38px; border-radius: 50%; background: rgba(255,255,255,.22); border: 1.5px solid rgba(255,255,255,.45); color: #fff; font-weight: 800; font-size: 13px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .brand-title { font-size: 20px; font-weight: 800; letter-spacing: -.4px; }
+    .top-icons { display: flex; gap: 8px; }
+    .icon-btn { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,.18); border: none; color: #fff; font-size: 15px; cursor: pointer; }
+
+    .bal-center { text-align: center; }
+    .bal-sub { font-size: 12.5px; opacity: .92; margin-bottom: 6px; }
+    .bal-main-row { display: inline-flex; align-items: center; gap: 10px; justify-content: center; }
+    .bal-eye { background: none; border: none; color: #fff; font-size: 18px; cursor: pointer; opacity: .95; }
+    .bal-num { font-size: 31px; font-weight: 800; letter-spacing: -.6px; }
+    .bal-cur { font-size: 13px; opacity: .9; font-weight: 600; }
+    .bal-meta { margin-top: 6px; font-size: 12px; opacity: .9; }
+
+    .hero-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; text-align: center; }
+    .hero-act { background: none; border: none; color: #fff; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; }
+    .hero-circle { width: 52px; height: 52px; border-radius: 50%; background: rgba(255,255,255,.2); display: flex; align-items: center; justify-content: center; font-size: 19px; font-weight: 700; backdrop-filter: blur(6px); }
+
+    .cashback-strip {
+      width: 100%;
+      background: #00e8f0;
+      color: #09242b;
+      border: none;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cashback-strip-left { display: flex; align-items: center; gap: 8px; }
+    .cashback-tag { background: #ffffff; color: #09242b; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 900; }
+
+    .section { display: none; padding: 14px; }
+    .section.active { display: block; }
+
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; margin-bottom: 12px; }
+    .card-title { font-size: 15px; font-weight: 800; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+
+    .cards-scroll { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+    .cards-scroll::-webkit-scrollbar { display: none; }
+    .mini-card { position: relative; min-width: 205px; padding: 13px 14px; border-radius: 16px; color: #fff; cursor: pointer; background: linear-gradient(135deg, #0b7c8a, #064e5c); border: 2px solid transparent; flex-shrink: 0; }
+    .mini-card.humo { background: linear-gradient(135deg, #5e35b1, #311b92); }
+    .mini-card.active { border-color: var(--accent); box-shadow: 0 6px 14px rgba(0,196,199,.25); }
+    .mc-top { display: flex; justify-content: space-between; align-items: center; font-size: 11px; opacity: .9; font-weight: 700; }
+    .mc-del { background: rgba(0,0,0,.28); border: none; color: #fff; border-radius: 8px; padding: 2px 7px; font-size: 10px; cursor: pointer; }
+    .mc-bal { font-size: 16px; font-weight: 800; margin: 10px 0 4px; }
+    .mc-num { font-size: 11.5px; opacity: .85; letter-spacing: .5px; }
+
+    .fav-row { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; }
+    .fav-row::-webkit-scrollbar { display: none; }
+    .fav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; background: none; border: none; color: var(--text); cursor: pointer; min-width: 62px; }
+    .fav-av { width: 46px; height: 46px; border-radius: 50%; background: rgba(0,196,199,.15); color: var(--accent-dark); font-weight: 800; font-size: 14px; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--border); }
+    .fav-name { font-size: 11px; font-weight: 700; max-width: 62px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .quick-phone-box { display: flex; gap: 8px; }
+    .quick-phone-box input, .search-input { flex: 1; width: 100%; padding: 12px 14px; border-radius: 13px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 15px; outline: none; }
+
+    .services-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .srv-tile { background: var(--bg); border: 1px solid var(--border); border-radius: 15px; padding: 11px 6px; text-align: center; cursor: pointer; font-size: 11px; font-weight: 700; color: var(--text); }
+    .srv-badge { width: 36px; height: 36px; border-radius: 11px; margin: 0 auto 6px; display: flex; align-items: center; justify-content: center; font-size: 17px; color: #fff; font-weight: 800; }
+
+    .sub-tabs { display: flex; background: var(--bg); padding: 4px; border-radius: 12px; gap: 4px; margin-bottom: 12px; }
+    .sub-tab { flex: 1; border: none; background: transparent; color: var(--muted); padding: 9px 6px; border-radius: 9px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .sub-tab.active { background: var(--card); color: var(--text); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+
+    .stats-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .stat-box { background: var(--bg); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+    .stat-val { font-size: 14.5px; font-weight: 800; margin-top: 3px; }
+    .stat-val.in { color: var(--success); }
+    .stat-val.out { color: var(--danger); }
+
+    .field { margin-bottom: 11px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+    .field input, .field select { width: 100%; padding: 12px 13px; border-radius: 12px; border: 1.5px solid var(--border); background: var(--bg); color: var(--text); font-size: 14.5px; outline: none; }
+    .fee-note { font-size: 12px; color: var(--muted); font-weight: 700; margin-top: 6px; }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 7px; }
+    .chip { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 6px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+
+    .comm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-bottom: 12px; }
+    .comm-btn { border: 1.5px solid var(--border); background: var(--bg); color: var(--text); border-radius: 12px; padding: 10px 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .comm-btn.active { border-color: var(--accent); color: var(--accent-dark); background: rgba(0,196,199,.12); }
+
+    .btn-main { width: 100%; border: none; border-radius: 13px; padding: 14px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; }
+    .err { color: var(--danger); font-size: 12.5px; font-weight: 700; margin-bottom: 8px; display: none; }
+
+    .tx-item { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); cursor: pointer; }
+    .tx-item:last-child { border-bottom: none; }
+    .tx-name { font-size: 13.5px; font-weight: 700; }
+    .tx-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+    .tx-amt { font-size: 13.5px; font-weight: 800; }
+    .tx-amt.in { color: var(--success); }
+
+    .theme-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .theme-swatch { height: 42px; border-radius: 12px; border: 2.5px solid transparent; cursor: pointer; }
+    .theme-swatch.active { border-color: var(--text); transform: scale(1.05); }
+
+    .setting-row { display: flex; justify-content: space-between; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--border); font-size: 13.5px; font-weight: 600; }
+    .setting-row:last-child { border-bottom: none; }
+
+    .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 430px; background: var(--card); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); padding: 8px 4px calc(10px + env(safe-area-inset-bottom)); z-index: 30; }
+    body.fs-mode .bottom-nav { max-width: 100vw; width: 100vw; }
+    .nav-item { background: none; border: none; color: var(--muted); font-size: 10.5px; font-weight: 700; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+    .nav-item.active { color: var(--accent-dark); }
+
+    .success-screen { position: fixed; inset: 0; z-index: 120; display: none; justify-content: center; background: rgba(0,0,0,.45); backdrop-filter: blur(4px); }
+    .success-screen.show { display: flex; }
+    .success-panel { width: 100%; max-width: 430px; height: 100dvh; background: var(--card); display: flex; flex-direction: column; overflow: hidden; transform: translateY(100%); opacity: 0; transition: transform .36s cubic-bezier(.22,1,.36,1), opacity .28s ease; }
+    .success-screen.active .success-panel { transform: translateY(0); opacity: 1; }
+    .success-top { background: var(--hero-bg); color: #fff; padding: calc(24px + env(safe-area-inset-top)) 20px 30px; text-align: center; }
+    .success-brand { font-size: 15px; font-weight: 800; opacity: .95; margin-bottom: 16px; }
+    .check-pop { width: 64px; height: 64px; border-radius: 50%; background: #fff; color: #00b8b8; display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; margin: 0 auto 16px; transform: scale(.3); opacity: 0; transition: transform .4s cubic-bezier(.34,1.56,.64,1) .12s, opacity .25s ease .12s; }
+    .success-screen.active .check-pop { transform: scale(1); opacity: 1; }
+    .success-title { font-size: 24px; font-weight: 800; line-height: 1.2; }
+    .success-amt { font-size: 28px; font-weight: 900; margin-top: 4px; }
+    .success-date { font-size: 13px; opacity: .9; margin-top: 6px; }
+    .success-rcpt { font-size: 15px; font-weight: 700; margin-top: 18px; }
+    .success-sub { font-size: 12.5px; opacity: .92; margin-top: 3px; }
+    .success-pills { display: flex; justify-content: center; gap: 8px; margin-top: 18px; flex-wrap: wrap; }
+    .s-pill { background: var(--card); color: var(--text); border: none; border-radius: 12px; padding: 10px 16px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; box-shadow: 0 6px 16px rgba(0,0,0,.14); }
+    .wave-edge { height: 14px; width: 100%; margin-top: -12px; background: linear-gradient(-45deg, var(--card) 7px, transparent 0) 0 7px, linear-gradient(45deg, var(--card) 7px, transparent 0) 0 7px; background-repeat: repeat-x; background-size: 14px 14px; }
+    .success-body { flex: 1; background: var(--card); color: var(--text); padding: 20px 20px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; justify-content: space-between; }
+    .info-block { margin-bottom: 16px; }
+    .info-k { font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+    .info-v { font-size: 15px; font-weight: 700; }
+    .info-edit { display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+    .btn-close-teal { width: 100%; border: none; border-radius: 14px; padding: 15px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 800; cursor: pointer; }
+
+    .backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200; }
+    .backdrop.show { display: flex; }
+    .modal { width: 100%; max-width: 365px; background: var(--card); color: var(--text); border-radius: 22px; overflow: hidden; }
+    .r-top { padding: 20px; text-align: center; border-bottom: 1.5px dashed var(--border); }
+    .r-check { width: 54px; height: 54px; border-radius: 50%; background: rgba(0,184,148,.15); color: var(--success); display: flex; align-items: center; justify-content: center; font-size: 26px; font-weight: 800; margin: 0 auto 8px; }
+    .r-status { font-size: 13.5px; font-weight: 700; color: var(--success); }
+    .r-amt { font-size: 27px; font-weight: 800; margin-top: 4px; }
+    .r-body { padding: 14px 20px; }
+    .r-row { display: flex; justify-content: space-between; gap: 10px; margin-bottom: 9px; font-size: 12.5px; }
+    .r-k { color: var(--muted); }
+    .r-v { font-weight: 700; text-align: right; }
+    .r-actions { padding: 0 20px 18px; display: flex; gap: 8px; }
+    .r-btn { flex: 1; padding: 11px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; }
+    .r-copy { background: rgba(0,196,199,.16); color: var(--accent-dark); }
+    .r-close { background: var(--bg); color: var(--text); }
+
+    .pin-screen { position: fixed; inset: 0; z-index: 300; background: var(--hero-bg); color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+    .pin-screen.show { display: flex; }
+    .pin-dots { display: flex; gap: 14px; margin: 22px 0 32px; }
+    .pin-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #fff; transition: background .15s; }
+    .pin-dot.fill { background: #fff; }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 72px); gap: 16px; }
+    .pin-key { width: 72px; height: 72px; border-radius: 50%; border: none; background: rgba(255,255,255,.18); color: #fff; font-size: 26px; font-weight: 700; cursor: pointer; backdrop-filter: blur(6px); display: flex; align-items: center; justify-content: center; }
+    .pin-key.empty { background: transparent; pointer-events: none; }
+    .pin-key.face-btn { font-size: 13px; font-weight: 800; background: rgba(255,255,255,.28); }
+    .pin-err { font-size: 13px; font-weight: 700; color: #ffdddd; height: 18px; margin-bottom: 10px; }
+  </style>
+</head>
+<body data-theme="payme">
+  <div class="toast-wrap" id="toastWrap">
+    <div class="toast-box">
+      <span id="toastIcon">🔔</span>
+      <span id="toastMsg">Bildirishnoma</span>
+    </div>
+  </div>
+
+  <div class="splash-screen" id="splashScreen">
+    <div class="payme-arrow-logo">payme</div>
+  </div>
+
+  <div class="pin-screen" id="pinScreen">
+    <div style="font-size:24px;font-weight:800;">payme</div>
+    <div style="font-size:13.5px;opacity:.9;margin-top:6px;">PIN-kodni kiriting yoki Face ID bosing</div>
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div><div class="pin-dot"></div>
+    </div>
+    <div class="pin-err" id="pinErr"></div>
+    <div class="pin-pad">
+      <button class="pin-key" onclick="pinPress('1')">1</button>
+      <button class="pin-key" onclick="pinPress('2')">2</button>
+      <button class="pin-key" onclick="pinPress('3')">3</button>
+      <button class="pin-key" onclick="pinPress('4')">4</button>
+      <button class="pin-key" onclick="pinPress('5')">5</button>
+      <button class="pin-key" onclick="pinPress('6')">6</button>
+      <button class="pin-key" onclick="pinPress('7')">7</button>
+      <button class="pin-key" onclick="pinPress('8')">8</button>
+      <button class="pin-key" onclick="pinPress('9')">9</button>
+      <button class="pin-key face-btn" onclick="unlockWithFaceId()">Face ID</button>
+      <button class="pin-key" onclick="pinPress('0')">0</button>
+      <button class="pin-key" style="font-size:20px;" onclick="pinDel()">⌫</button>
+    </div>
+  </div>
+
+  <div class="phone-frame" id="phoneFrame">
+    <div class="ptr" id="ptrBar">
+      <div class="spinner"></div>
+      <span>Balans yangilanmoqda...</span>
+    </div>
+
+    <div class="scroll-area" id="scrollArea">
+      <div class="hero">
+        <div class="hero-inner">
+          <div class="top-bar">
+            <button class="avatar-btn" id="avatarBtn" onclick="switchTab('profile')">ZS</button>
+            <div class="brand-title">payme</div>
+            <div class="top-icons">
+              <button class="icon-btn" id="fsBtn" onclick="toggleFullscreen()" title="To'liq ekran">⛶</button>
+              <button class="icon-btn" onclick="toggleDark()" title="Tun/Kun">🌓</button>
+              <button class="icon-btn" onclick="openTopup()" title="Balans">+</button>
+            </div>
+          </div>
+
+          <div class="bal-center">
+            <div class="bal-sub" id="activeCardLabel">Umumiy balans</div>
+            <div class="bal-main-row">
+              <button class="bal-eye" id="eyeBtn" onclick="toggleHide()">👁</button>
+              <span class="bal-num" id="balMain">10 000 000,00</span>
+              <span class="bal-cur">so'm</span>
+            </div>
+            <div class="bal-meta" id="liveClock">--.--.---- • --:--:--</div>
+          </div>
+
+          <div class="hero-actions">
+            <button class="hero-act" onclick="switchTab('profile')">
+              <div class="hero-circle">💳</div>
+              <span>Kartalarim</span>
+            </button>
+            <button class="hero-act" onclick="goTransfer('card')">
+              <div class="hero-circle">Go</div>
+              <span>Payme GO</span>
+            </button>
+            <button class="hero-act" onclick="openTopup()">
+              <div class="hero-circle">+</div>
+              <span>To'ldirish</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="cashback-strip" id="cashbackBadge" onclick="openCashbackModal()">
+          <span class="cashback-strip-left">
+            <span id="cashbackText">0 keshbek mavjud</span>
+            <span class="cashback-tag">me+ 0.70%</span>
+          </span>
+          <span>&gt;</span>
+        </button>
+      </div>
+
+      <div id="tab-home" class="section active">
+        <div class="card">
+          <div class="card-title">
+            <span>Mening kartalarim</span>
+            <button class="chip" onclick="openAddCardModal()">+ Qo'shish</button>
+          </div>
+          <div class="cards-scroll" id="cardsScroll"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Tezkor o'tkazmalar</div>
+          <div class="fav-row" id="favRow"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Mobil telefonga to'lov</div>
+          <div class="quick-phone-box">
+            <input type="text" id="quickPhone" placeholder="+998 90 123 45 67" maxlength="17" />
+            <button class="btn-main" style="width:auto;padding:0 18px;" onclick="quickPhonePay()">To'lash</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Ommabop xizmatlar</div>
+          <div class="services-row">
+            <button class="srv-tile" onclick="goTransfer('card')"><div class="srv-badge" style="background:#00c4c7;">⇄</div>O'tkazma</button>
+            <button class="srv-tile" onclick="goTransfer('communal')"><div class="srv-badge" style="background:#9c6ade;">⚡</div>Kommunal</button>
+            <button class="srv-tile" onclick="goTransfer('phone')"><div class="srv-badge" style="background:#00b894;">📱</div>Aloqa</button>
+            <button class="srv-tile" onclick="openTopup()"><div class="srv-badge" style="background:#f39c12;">+</div>Balans</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">So'nggi operatsiyalar</div>
+          <div id="homeRecent"></div>
+        </div>
+      </div>
+
+      <div id="tab-transfer" class="section">
+        <div class="card">
+          <div class="sub-tabs">
+            <button class="sub-tab active" id="sub-card" onclick="switchSub('card')">Kartaga</button>
+            <button class="sub-tab" id="sub-phone" onclick="switchSub('phone')">Telefon</button>
+            <button class="sub-tab" id="sub-communal" onclick="switchSub('communal')">Kommunal</button>
+          </div>
+          <div id="errMsg" class="err"></div>
+
+          <div id="form-card">
+            <div class="field"><label>Karta raqami</label><input id="tCard" maxlength="19" placeholder="8600 0000 0000 0000" /></div>
+            <div class="field"><label>Qabul qiluvchi ism-familiyasi</label><input id="tOwner" placeholder="Masalan: Karimov Sardor" /></div>
+            <div class="field">
+              <label>Summa (so'm)</label>
+              <input id="tAmt" type="number" placeholder="100000" oninput="updateFeePreview()" />
+              <div class="fee-note" id="feePreview">Komissiya (1%): 0 so'm • Keshbek (0.70%): +0 so'm</div>
+              <div class="chips">
+                <button class="chip" onclick="setVal('tAmt',50000)">50 000</button>
+                <button class="chip" onclick="setVal('tAmt',100000)">100 000</button>
+                <button class="chip" onclick="setVal('tAmt',500000)">500 000</button>
+                <button class="chip" onclick="setVal('tAmt',1000000)">1 000 000</button>
+              </div>
+            </div>
+            <button class="btn-main" onclick="payCard()">O'tkazish</button>
+          </div>
+
+          <div id="form-phone" style="display:none;">
+            <div class="field"><label>Operator</label><select id="pOp"><option>Uzmobile</option><option>Ucell</option><option>Beeline</option><option>Mobiuz</option></select></div>
+            <div class="field"><label>Telefon raqami</label><input id="pNum" placeholder="+998 90 123 45 67" maxlength="17" /></div>
+            <div class="field"><label>Summa (so'm)</label><input id="pAmt" type="number" placeholder="50000" /></div>
+            <button class="btn-main" onclick="payPhone()">To'lash</button>
+          </div>
+
+          <div id="form-communal" style="display:none;">
+            <div class="comm-grid">
+              <button class="comm-btn active" data-s="Elektr energiyasi" onclick="pickComm(this)">⚡ Elektr</button>
+              <button class="comm-btn" data-s="Tabiiy gaz" onclick="pickComm(this)">🔥 Gaz</button>
+              <button class="comm-btn" data-s="Ichimlik suvi" onclick="pickComm(this)">💧 Suv</button>
+              <button class="comm-btn" data-s="Internet" onclick="pickComm(this)">🌐 Internet</button>
+              <button class="comm-btn" data-s="Chiqindi" onclick="pickComm(this)">🚛 Chiqindi</button>
+              <button class="comm-btn" data-s="Issiqlik" onclick="pickComm(this)">🏢 Issiqlik</button>
+            </div>
+            <div class="field"><label>Hisob raqami</label><input id="cAcc" placeholder="10294857" /></div>
+            <div class="field"><label>To'lovchi ism-familiyasi</label><input id="cName" placeholder="Valiyev Jasur" /></div>
+            <div class="field"><label>Summa (so'm)</label><input id="cAmt" type="number" placeholder="150000" /></div>
+            <button class="btn-main" onclick="payComm()">Kommunal to'lash</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-history" class="section">
+        <div class="card">
+          <div class="card-title">Monitoring / Tarix</div>
+          <div class="stats-row">
+            <div class="stat-box"><div class="stat-lbl">Jami kirim</div><div class="stat-val in" id="statIn">+0 so'm</div></div>
+            <div class="stat-box"><div class="stat-lbl">Jami chiqim</div><div class="stat-val out" id="statOut">-0 so'm</div></div>
+          </div>
+          <div class="sub-tabs">
+            <button class="sub-tab active" id="flt-all" onclick="setFilter('all')">Barchasi</button>
+            <button class="sub-tab" id="flt-in" onclick="setFilter('in')">Kirim</button>
+            <button class="sub-tab" id="flt-out" onclick="setFilter('out')">Chiqim</button>
+          </div>
+          <div style="margin-bottom:10px;"><input type="text" class="search-input" id="historySearch" placeholder="Ism, xizmat yoki summa qidirish..." oninput="renderHistory()" /></div>
+          <div id="historyList"></div>
+        </div>
+      </div>
+
+      <div id="tab-settings" class="section">
+        <div class="card">
+          <div class="card-title">Balans orqasi mavzulari</div>
+          <div class="theme-grid">
+            <button class="theme-swatch active" style="background:linear-gradient(180deg,#00d8e8,#00b2b8)" onclick="setTheme('payme',this)"></button>
+            <button class="theme-swatch" style="background:linear-gradient(135deg,#0099ff,#0066cc)" onclick="setTheme('ocean',this)"></button>
+            <button class="theme-swatch" style="background:linear-gradient(135deg,#7c4dff,#4a148c)" onclick="setTheme('violet',this)"></button>
+            <button class="theme-swatch" style="background:linear-gradient(135deg,#00c853,#00796b)" onclick="setTheme('emerald',this)"></button>
+            <button class="theme-swatch" style="background:linear-gradient(135deg,#242b35,#0f1318)" onclick="setTheme('obsidian',this)"></button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Ilova sozlamalari</div>
+          <div class="setting-row"><span>Tun / Kun rejimi</span><button class="chip" onclick="toggleDark()">Almashtirish</button></div>
+          <div class="setting-row"><span>PIN-kod qulfi</span><button class="chip" id="pinToggleBtn" onclick="togglePinLock()">O'chirilgan</button></div>
+          <div class="setting-row"><span>PIN-kodni o'zgartirish</span><button class="chip" onclick="openPinChangeModal()">O'zgartirish</button></div>
+          <div class="setting-row"><span>Keshbek foizi</span><strong>0.70%</strong></div>
+          <div class="setting-row"><span>To'liq ekran rejimi</span><button class="chip" onclick="toggleFullscreen()">Yoqish / Yopish</button></div>
+          <div class="setting-row"><span>Balansni yangilash</span><button class="chip" onclick="triggerRefresh()">Yangilash</button></div>
+          <div class="setting-row"><span>10 000 000 so'mga qaytarish</span><button class="chip" onclick="resetAll()">Tiklash</button></div>
+        </div>
+      </div>
+
+      <div id="tab-profile" class="section">
+        <div class="card">
+          <div class="card-title">
+            <span>Profil ma'lumotlari</span>
+            <button class="chip" onclick="openAddCardModal()">+ Karta qo'shish</button>
+          </div>
+          <div class="setting-row">
+            <span>F.I.Sh.</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong id="profileName">ZOKIROV SARVAR</strong>
+              <button class="chip" onclick="openNameModal()">✎</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <span>Faol karta</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong id="profileCard">8600 •••• •••• 4590</strong>
+              <button class="chip" onclick="openCardModal()">✎</button>
+            </div>
+          </div>
+          <div class="setting-row"><span>Keshbek balansi</span><strong id="profileCashback">0,00 so'm</strong></div>
+          <div class="setting-row"><span>Tizim</span><strong>UZCARD / HUMO</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-nav">
+      <button class="nav-item active" id="nav-home" onclick="switchTab('home')"><span>🏠</span><span>Asosiy</span></button>
+      <button class="nav-item" id="nav-transfer" onclick="switchTab('transfer')"><span>⇄</span><span>O'tkazma</span></button>
+      <button class="nav-item" id="nav-history" onclick="switchTab('history')"><span>🕒</span><span>Tarix</span></button>
+      <button class="nav-item" id="nav-settings" onclick="switchTab('settings')"><span>⚙</span><span>Sozlamalar</span></button>
+      <button class="nav-item" id="nav-profile" onclick="switchTab('profile')"><span>👤</span><span>Profil</span></button>
+    </div>
+  </div>
+
+  <div class="success-screen" id="successScreen">
+    <div class="success-panel">
+      <div class="success-top">
+        <div class="success-brand">payme</div>
+        <div class="check-pop">✓</div>
+        <div class="success-title" id="sTitle">Siz o'tkazdingiz</div>
+        <div class="success-amt" id="sAmt">0 so'm</div>
+        <div class="success-date" id="sDate">—</div>
+        <div class="success-rcpt" id="sTarget">—</div>
+        <div class="success-sub" id="sDetail">—</div>
+        <div class="success-pills">
+          <button class="s-pill" onclick="openReceiptFromSuccess()">📄 Chek</button>
+          <button class="s-pill" id="savePill" onclick="saveReceiptText()">⭐ Saqlash</button>
+          <button class="s-pill" onclick="shareReceiptText()">⤴</button>
+        </div>
+      </div>
+      <div class="wave-edge"></div>
+      <div class="success-body">
+        <div>
+          <div class="info-block"><div class="info-k">Yechib olingan karta</div><div class="info-v" id="sSenderCard">**4590 ZOKIROV SARVAR</div></div>
+          <div class="info-block info-edit" onclick="cycleCategory()">
+            <div><div class="info-k">Kategoriya (o'zgartirish uchun bosing)</div><div class="info-v" id="sCat">O'tkazma</div></div>
+            <span style="color:var(--muted);">✎</span>
+          </div>
+        </div>
+        <button class="btn-close-teal" onclick="closeSuccess()">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="addCardModal" onclick="if(event.target===this) closeAddCardModal()">
+    <div class="modal" style="padding:18px;">
+      <div class="card-title">Yangi karta qo'shish</div>
+      <div class="field"><label>Karta raqami (16 ta raqam)</label><input id="addCardNum" type="text" maxlength="19" placeholder="8600 1111 2222 3333" /></div>
+      <div class="field"><label>Boshlang'ich balans (so'm)</label><input id="addCardBal" type="number" placeholder="1000000" /></div>
+      <div id="addCardErr" class="err"></div>
+      <div class="r-actions" style="padding:0;"><button class="r-btn r-copy" onclick="addNewCard()">Qo'shish</button><button class="r-btn r-close" onclick="closeAddCardModal()">Bekor</button></div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="pinChangeModal" onclick="if(event.target===this) closePinChangeModal()">
+    <div class="modal" style="padding:18px;">
+      <div class="card-title">PIN-kodni o'zgartirish</div>
+      <div class="field"><label>Yangi 4 xonali PIN-kod</label><input id="newPinInput" type="password" maxlength="4" inputmode="numeric" placeholder="1234" /></div>
+      <div id="pinChangeErr" class="err"></div>
+      <div class="r-actions" style="padding:0;"><button class="r-btn r-copy" onclick="saveNewPin()">Saqlash</button><button class="r-btn r-close" onclick="closePinChangeModal()">Bekor</button></div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="cashbackModal" onclick="if(event.target===this) closeCashbackModal()">
+    <div class="modal" style="padding:18px;">
+      <div class="card-title">Keshbek hisobi (0.70%)</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Har bir toʻlovdan 0.70% keshbek yigʻiladi.</div>
+      <div style="font-size:22px;font-weight:800;margin-bottom:14px;" id="modalCashbackVal">0,00 so'm</div>
+      <div class="r-actions" style="padding:0;"><button class="r-btn r-copy" onclick="claimCashback()">Kartaga o'tkazish</button><button class="r-btn r-close" onclick="closeCashbackModal()">Yopish</button></div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="nameModal" onclick="if(event.target===this) closeNameModal()">
+    <div class="modal" style="padding:18px;">
+      <div class="card-title">Ism-familiyani o'zgartirish</div>
+      <div class="field"><label>Yangi F.I.Sh.</label><input id="newNameInput" type="text" placeholder="Masalan: KARIMOV ALI" /></div>
+      <div class="r-actions" style="padding:0;"><button class="r-btn r-copy" onclick="saveNewName()">Saqlash</button><button class="r-btn r-close" onclick="closeNameModal()">Bekor</button></div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="cardModal" onclick="if(event.target===this) closeCardModal()">
+    <div class="modal" style="padding:18px;">
+      <div class="card-title">Kartani o'zgartirish</div>
+      <div class="field"><label>Yangi karta raqami (16 ta raqam)</label><input id="newCardInput" type="text" maxlength="19" placeholder="8600 0000 0000 4590" /></div>
+      <div id="cardErr" class="err"></div>
+      <div class="r-actions" style="padding:0;"><button class="r-btn r-copy" onclick="saveNewCard()">Saqlash</button><button class="r-btn r-close" onclick="closeCardModal()">Bekor</button></div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="topupModal" onclick="if(event.target===this) closeTopup()">
+    <div class="modal" style="padding:18px;">
+      <div class="card-title">Balansni to'ldirish</div>
+      <div class="field"><label>Summa (so'm)</label><input id="topupAmt" type="number" placeholder="1000000" /></div>
+      <div class="r-actions" style="padding:0;"><button class="r-btn r-copy" onclick="doTopup()">Qo'shish</button><button class="r-btn r-close" onclick="closeTopup()">Bekor</button></div>
+    </div>
+  </div>
+
+  <div class="backdrop" id="receiptModal" onclick="if(event.target===this) closeReceipt()">
+    <div class="modal">
+      <div class="r-top">
+        <div class="r-check">✓</div>
+        <div class="r-status" id="rStatus">Muvaffaqiyatli to'landi</div>
+        <div class="r-amt" id="rAmt">0,00 so'm</div>
+      </div>
+      <div class="r-body">
+        <div class="r-row"><span class="r-k">Yuboruvchi</span><span class="r-v" id="rSender">ZOKIROV SARVAR</span></div>
+        <div class="r-row"><span class="r-k">Xizmat</span><span class="r-v" id="rSrv">—</span></div>
+        <div class="r-row"><span class="r-k">Qabul qiluvchi</span><span class="r-v" id="rTgt">—</span></div>
+        <div class="r-row"><span class="r-k">Rekvizit</span><span class="r-v" id="rDet">—</span></div>
+        <div class="r-row"><span class="r-k">Karta</span><span class="r-v" id="rCard">8600 •••• •••• 4590</span></div>
+        <div class="r-row"><span class="r-k">Komissiya</span><span class="r-v" id="rFee">0,00 so'm</span></div>
+        <div class="r-row"><span class="r-k">Sana va vaqt</span><span class="r-v" id="rDate">—</span></div>
+        <div class="r-row"><span class="r-k">ID</span><span class="r-v" id="rId">—</span></div>
+      </div>
+      <div class="r-actions">
+        <button class="r-btn r-copy" id="copyBtn" onclick="copyReceipt()">Nusxalash</button>
+        <button class="r-btn r-close" onclick="closeReceipt()">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CASHBACK_RATE = 0.007;
+    const haptic = (ms = 20) => navigator.vibrate?.(ms);
+    function safeJson(key, fallback) {
+      try { const v = JSON.parse(localStorage.getItem(key) || 'null'); return v ?? fallback; } catch (_) { return fallback; }
+    }
+
+    let SENDER = localStorage.getItem('pm_v3_name') || 'ZOKIROV SARVAR';
+    let cards = safeJson('pm_v4_cards', [
+      { id: 1, type: 'UZCARD', num: '8600000000004590', bal: 10000000 },
+      { id: 2, type: 'HUMO', num: '9860123456789012', bal: 2450000 }
+    ]);
+    if (!Array.isArray(cards) || !cards.length) {
+      cards = [{ id: 1, type: 'UZCARD', num: '8600000000004590', bal: 10000000 }];
+    }
+    let cashbackBalance = Number(localStorage.getItem('pm_v4_cb') || '0') || 0;
+    let activeCardIdx = 0;
+    let history = safeJson('pm_v3_tx', []);
+    const DEFAULT_FAVS = [
+      { name: 'Venera', full: 'TESHABOYEVA VENERA', card: '9860160609701731' },
+      { name: 'Sardor', full: 'Karimov Sardor', card: '8600111122223333' },
+      { name: 'Jasur', full: 'Valiyev Jasur', card: '9860444455556666' },
+      { name: 'Malika', full: 'Toshmatova Malika', card: '8600777788889999' }
+    ];
+    let favorites = safeJson('pm_v4_favs', DEFAULT_FAVS.slice());
+    if (!favorites.some(f => f.card === '9860160609701731')) favorites.unshift(DEFAULT_FAVS[0]);
+
+    let hidden = false, commSvc = 'Elektr energiyasi', currentReceipt = null, historyFilter = 'all';
+    const categories = ["O'tkazma", "Ovqatlanish", "Transport", "Xaridlar", "Kommunal", "Sog'liq"];
+
+    let pinEnabled = localStorage.getItem('pm_v4_pin_on') === '1';
+    let PIN_CODE = localStorage.getItem('pm_v4_pin_code') || '1111';
+    let pinBuf = '';
+
+    let toastTimer = null;
+    function showToast(msg, icon = '🔔') {
+      const wrap = document.getElementById('toastWrap');
+      document.getElementById('toastIcon').textContent = icon;
+      document.getElementById('toastMsg').textContent = msg;
+      wrap.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => wrap.classList.remove('show'), 2600);
+    }
+
+    function syncPinToggleLabel() {
+      document.getElementById('pinToggleBtn').textContent = pinEnabled ? `Yoqilgan (${PIN_CODE})` : "O'chirilgan";
+    }
+    function togglePinLock() {
+      pinEnabled = !pinEnabled;
+      localStorage.setItem('pm_v4_pin_on', pinEnabled ? '1' : '0');
+      syncPinToggleLabel();
+      showToast(pinEnabled ? 'PIN-kod qulfi yoqildi' : "PIN-kod qulfi o'chirildi", '🔐');
+      haptic(30);
+    }
+    function openPinChangeModal() {
+      document.getElementById('newPinInput').value = '';
+      document.getElementById('pinChangeErr').style.display = 'none';
+      document.getElementById('pinChangeModal').classList.add('show');
+    }
+    function closePinChangeModal() { document.getElementById('pinChangeModal').classList.remove('show'); }
+    function saveNewPin() {
+      const code = document.getElementById('newPinInput').value.replace(/\D/g, '');
+      if (code.length !== 4) {
+        const err = document.getElementById('pinChangeErr');
+        err.textContent = "PIN-kod 4 ta raqam bo'lishi kerak.";
+        err.style.display = 'block';
+        return;
+      }
+      PIN_CODE = code;
+      pinEnabled = true;
+      localStorage.setItem('pm_v4_pin_code', PIN_CODE);
+      localStorage.setItem('pm_v4_pin_on', '1');
+      syncPinToggleLabel();
+      closePinChangeModal();
+      showToast('PIN-kod yangilandi', '✅');
+    }
+    function updatePinDots() { document.querySelectorAll('#pinDots .pin-dot').forEach((d, i) => d.classList.toggle('fill', i < pinBuf.length)); }
+    function pinPress(n) {
+      if (pinBuf.length >= 4) return;
+      haptic(15); pinBuf += n; updatePinDots();
+      if (pinBuf.length === 4) {
+        if (pinBuf === PIN_CODE) {
+          document.getElementById('pinErr').textContent = '';
+          document.getElementById('pinScreen').classList.remove('show');
+          pinBuf = ''; updatePinDots();
+          showToast('Xush kelibsiz!', '👋');
+        } else {
+          haptic(60);
+          document.getElementById('pinErr').textContent = "Noto'g'ri PIN-kod";
+          setTimeout(() => { pinBuf = ''; updatePinDots(); }, 300);
+        }
+      }
+    }
+    function pinDel() { pinBuf = pinBuf.slice(0, -1); updatePinDots(); }
+    function unlockWithFaceId() {
+      const err = document.getElementById('pinErr');
+      err.textContent = 'Face ID tekshirilmoqda...';
+      haptic(25);
+      setTimeout(() => {
+        err.textContent = '';
+        pinBuf = ''; updatePinDots();
+        document.getElementById('pinScreen').classList.remove('show');
+        showToast('Face ID tasdiqlandi', '🪪');
+      }, 900);
+    }
+
+    const getCard = () => cards[Math.min(activeCardIdx, cards.length - 1)];
+    const formatCardSpaced = (raw) => raw.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
+    const maskCard = (raw) => { const d = raw.replace(/\D/g, ''); return `${d.slice(0,4)} •••• •••• ${d.slice(-4)}`; };
+    const last4Card = (raw) => raw.replace(/\D/g, '').slice(-4);
+    function formatUzPhone(val) {
+      let d = val.replace(/\D/g, '');
+      if (d.startsWith('998')) d = d.slice(3);
+      d = d.slice(0, 9);
+      let out = '+998';
+      if (d.length > 0) out += ' ' + d.slice(0, 2);
+      if (d.length > 2) out += ' ' + d.slice(2, 5);
+      if (d.length > 5) out += ' ' + d.slice(5, 7);
+      if (d.length > 7) out += ' ' + d.slice(7, 9);
+      return out;
+    }
+    function getInitials(name) {
+      const parts = name.trim().split(/\s+/).filter(Boolean);
+      return parts.length >= 2 ? (parts[0][0] + parts[1][0]).toUpperCase() : (name.slice(0, 2) || 'PM').toUpperCase();
+    }
+    function save() {
+      localStorage.setItem('pm_v4_cards', JSON.stringify(cards));
+      localStorage.setItem('pm_v3_tx', JSON.stringify(history));
+      localStorage.setItem('pm_v4_favs', JSON.stringify(favorites));
+      localStorage.setItem('pm_v4_cb', String(cashbackBalance));
+    }
+    const fmtNum = (n) => {
+      const [i, d] = Number(n).toFixed(2).split('.');
+      return `${i.replace(/\B(?=(\d{3})+(?!\d))/g, ' ')},${d}`;
+    };
+    const fmtClean = (n) => Number(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + " so'm";
+    function nowDT() {
+      const n = new Date(), p = (x) => String(x).padStart(2, '0');
+      return `${p(n.getDate())}.${p(n.getMonth()+1)}.${n.getFullYear()} ${p(n.getHours())}:${p(n.getMinutes())}`;
+    }
+    function tickClock() {
+      const n = new Date(), p = (x) => String(x).padStart(2, '0');
+      document.getElementById('liveClock').textContent = `${p(n.getDate())}.${p(n.getMonth()+1)}.${n.getFullYear()} • ${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+    }
+
+    function updateCashbackUI() {
+      const text = document.getElementById('cashbackText');
+      document.getElementById('profileCashback').textContent = `${fmtNum(cashbackBalance)} so'm`;
+      document.getElementById('modalCashbackVal').textContent = `${fmtNum(cashbackBalance)} so'm`;
+      text.textContent = cashbackBalance > 0
+        ? `${fmtNum(cashbackBalance)} so'm keshbek mavjud`
+        : "0 keshbek mavjud";
+    }
+    function openCashbackModal() { updateCashbackUI(); document.getElementById('cashbackModal').classList.add('show'); }
+    function closeCashbackModal() { document.getElementById('cashbackModal').classList.remove('show'); }
+    function claimCashback() {
+      if (cashbackBalance <= 0) return;
+      const c = getCard();
+      const taken = cashbackBalance;
+      c.bal += taken;
+      cashbackBalance = 0;
+      closeCashbackModal();
+      showToast(`+${fmtNum(taken)} so'm keshbek kartaga o'tkazildi`, '🎁');
+      pushTx({
+        id: 'CB-' + Math.floor(1e8 + Math.random() * 9e8),
+        type: 'in', category: "To'ldirish", status: "Keshbek o'tkazildi",
+        service: 'Keshbek (0.70%)', target: SENDER, detail: maskCard(c.num),
+        amount: taken, fee: 0, date: nowDT()
+      });
+    }
+
+    function updateFeePreview() {
+      const amt = Number(document.getElementById('tAmt').value) || 0;
+      const fee = Math.round(amt * 0.01);
+      const cb = Math.round(amt * CASHBACK_RATE);
+      document.getElementById('feePreview').textContent =
+        `Komissiya (1%): ${fmtClean(fee)} • Keshbek (0.70%): +${fmtClean(cb)}`;
+    }
+
+    function applyProfileInfo() {
+      const c = getCard();
+      document.getElementById('avatarBtn').textContent = getInitials(SENDER);
+      document.getElementById('profileName').textContent = SENDER;
+      document.getElementById('profileCard').textContent = maskCard(c.num);
+      document.getElementById('sSenderCard').textContent = `**${last4Card(c.num)} ${SENDER}`;
+      document.getElementById('rSender').textContent = SENDER;
+      document.getElementById('rCard').textContent = maskCard(c.num);
+      document.getElementById('activeCardLabel').textContent = `${c.type} **${last4Card(c.num)} balansi`;
+    }
+
+    function openAddCardModal() {
+      document.getElementById('addCardNum').value = '';
+      document.getElementById('addCardBal').value = '1000000';
+      document.getElementById('addCardErr').style.display = 'none';
+      document.getElementById('addCardModal').classList.add('show');
+    }
+    function closeAddCardModal() { document.getElementById('addCardModal').classList.remove('show'); }
+    function addNewCard() {
+      const digits = document.getElementById('addCardNum').value.replace(/\D/g, '');
+      const bal = Math.max(0, Number(document.getElementById('addCardBal').value) || 0);
+      if (digits.length !== 16) {
+        const err = document.getElementById('addCardErr');
+        err.textContent = "Karta raqami 16 ta raqam bo'lishi kerak.";
+        err.style.display = 'block';
+        return;
+      }
+      cards.push({ id: Date.now(), type: digits.startsWith('9860') ? 'HUMO' : 'UZCARD', num: digits, bal });
+      activeCardIdx = cards.length - 1;
+      save(); render(); closeAddCardModal();
+      showToast("Yangi karta qo'shildi", '💳');
+    }
+    function deleteCard(idx, ev) {
+      ev.stopPropagation();
+      if (cards.length <= 1) return showToast("Kamida 1 ta karta qolishi kerak", '⚠️');
+      cards.splice(idx, 1);
+      if (activeCardIdx >= cards.length) activeCardIdx = cards.length - 1;
+      save(); render();
+      showToast("Karta o'chirildi", '🗑️');
+    }
+
+    function renderCards() {
+      document.getElementById('cardsScroll').innerHTML = cards.map((c, i) => `
+        <div class="mini-card ${c.type === 'HUMO' ? 'humo' : ''} ${i === activeCardIdx ? 'active' : ''}" onclick="selectCard(${i})">
+          <div class="mc-top">
+            <span>${c.type} ${i === activeCardIdx ? '• Faol ✓' : ''}</span>
+            ${cards.length > 1 ? `<button class="mc-del" onclick="deleteCard(${i}, event)">✕</button>` : ''}
+          </div>
+          <div class="mc-bal">${hidden ? '• • • •' : fmtClean(c.bal)}</div>
+          <div class="mc-num">${maskCard(c.num)}</div>
+        </div>
+      `).join('');
+    }
+    function selectCard(i) { activeCardIdx = i; haptic(15); render(); }
+
+    function renderFavs() {
+      document.getElementById('favRow').innerHTML = favorites.map((f, i) => `
+        <button class="fav-item" onclick="useFav(${i})">
+          <div class="fav-av">${getInitials(f.full)}</div>
+          <span class="fav-name">${f.name}</span>
+        </button>
+      `).join('');
+    }
+    function useFav(i) {
+      const f = favorites[i];
+      document.getElementById('tCard').value = formatCardSpaced(f.card);
+      document.getElementById('tOwner').value = f.full;
+      updateFeePreview(); goTransfer('card'); haptic(15);
+    }
+
+    function makeTxHtml(arr) {
+      return arr.length ? arr.map((tx) => {
+        const realIdx = history.indexOf(tx);
+        return `
+        <div class="tx-item" onclick="openReceipt(${realIdx})">
+          <div>
+            <div class="tx-name">${tx.target}</div>
+            <div class="tx-meta">${tx.service} • ${tx.date}</div>
+          </div>
+          <div class="tx-amt ${tx.type==='in'?'in':''}">${tx.type==='in'?'+':'-'}${fmtNum(tx.amount)} so'm</div>
+        </div>`;
+      }).join('') : '<div style="color:var(--muted);font-size:13px;text-align:center;padding:12px 0;">Operatsiyalar topilmadi</div>';
+    }
+
+    function setFilter(f) {
+      historyFilter = f;
+      ['all','in','out'].forEach(k => document.getElementById('flt-'+k).classList.toggle('active', k === f));
+      renderHistory();
+    }
+    function renderHistory() {
+      const q = (document.getElementById('historySearch')?.value || '').toLowerCase().trim();
+      const tIn = history.filter(x => x.type === 'in').reduce((s, x) => s + Number(x.amount), 0);
+      const tOut = history.filter(x => x.type === 'out').reduce((s, x) => s + Number(x.amount) + Number(x.fee || 0), 0);
+      document.getElementById('statIn').textContent = '+' + fmtClean(tIn);
+      document.getElementById('statOut').textContent = '-' + fmtClean(tOut);
+      const filtered = history.filter(tx => {
+        if (historyFilter !== 'all' && tx.type !== historyFilter) return false;
+        if (!q) return true;
+        return (tx.target + ' ' + tx.service + ' ' + tx.amount).toLowerCase().includes(q);
+      });
+      document.getElementById('historyList').innerHTML = makeTxHtml(filtered);
+    }
+
+    function render() {
+      applyProfileInfo();
+      syncPinToggleLabel();
+      updateCashbackUI();
+      document.getElementById('balMain').textContent = hidden ? '• • • • • •' : fmtNum(getCard().bal);
+      renderCards();
+      renderFavs();
+      document.getElementById('homeRecent').innerHTML = makeTxHtml(history.slice(0, 4));
+      renderHistory();
+    }
+
+    function openNameModal() { document.getElementById('newNameInput').value = SENDER; document.getElementById('nameModal').classList.add('show'); }
+    function closeNameModal() { document.getElementById('nameModal').classList.remove('show'); }
+    function saveNewName() {
+      const val = document.getElementById('newNameInput').value.trim();
+      if (val.length < 2) return;
+      SENDER = val.toUpperCase(); localStorage.setItem('pm_v3_name', SENDER);
+      applyProfileInfo(); closeNameModal();
+      showToast('Ism-familiya saqlandi', '✅');
+    }
+    function openCardModal() { document.getElementById('cardErr').style.display = 'none'; document.getElementById('newCardInput').value = formatCardSpaced(getCard().num); document.getElementById('cardModal').classList.add('show'); }
+    function closeCardModal() { document.getElementById('cardModal').classList.remove('show'); }
+    function saveNewCard() {
+      const digits = document.getElementById('newCardInput').value.replace(/\D/g, '');
+      if (digits.length !== 16) {
+        const err = document.getElementById('cardErr');
+        err.textContent = "Karta raqami 16 ta raqam bo'lishi kerak."; err.style.display = 'block'; return;
+      }
+      getCard().num = digits;
+      getCard().type = digits.startsWith('9860') ? 'HUMO' : 'UZCARD';
+      save(); render(); closeCardModal();
+      showToast('Karta yangilandi', '💳');
+    }
+
+    function toggleHide() { hidden = !hidden; document.getElementById('eyeBtn').textContent = hidden ? '🙈' : '👁'; render(); }
+    function toggleDark() {
+      document.body.classList.toggle('light');
+      localStorage.setItem('pm_v4_light', document.body.classList.contains('light') ? '1' : '0');
+      haptic(15);
+    }
+    function isIosSafari() { return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.navigator.standalone; }
+    function syncFsButton() {
+      const btn = document.getElementById('fsBtn');
+      const active = Boolean(document.fullscreenElement || document.webkitFullscreenElement || document.body.classList.contains('fs-mode'));
+      if (btn) btn.textContent = active ? '🗗' : '⛶';
+    }
+    async function toggleFullscreen() {
+      const doc = document.documentElement;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      try {
+        if (!fsEl && (doc.requestFullscreen || doc.webkitRequestFullscreen)) {
+          if (doc.requestFullscreen) await doc.requestFullscreen(); else await doc.webkitRequestFullscreen();
+          document.body.classList.add('fs-mode'); syncFsButton(); return;
+        }
+        if (fsEl && (document.exitFullscreen || document.webkitExitFullscreen)) {
+          if (document.exitFullscreen) await document.exitFullscreen(); else await document.webkitExitFullscreen();
+          document.body.classList.remove('fs-mode'); syncFsButton(); return;
+        }
+      } catch (_) {}
+      document.body.classList.toggle('fs-mode'); syncFsButton();
+      if (isIosSafari()) alert("iPhone Safari'da adres barsiz ochish uchun: Ulashish (↑) → «Add to Home Screen» ni bosing.");
+    }
+    function setTheme(theme, el) {
+      document.body.setAttribute('data-theme', theme);
+      localStorage.setItem('pm_v4_theme', theme);
+      document.querySelectorAll('.theme-swatch').forEach(s => s.classList.remove('active'));
+      if (el) el.classList.add('active');
+      haptic(15);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + tab).classList.add('active');
+      document.getElementById('nav-' + tab).classList.add('active');
+    }
+    function switchSub(sub) {
+      document.getElementById('errMsg').style.display = 'none';
+      ['card','phone','communal'].forEach(k => {
+        document.getElementById('sub-'+k).classList.toggle('active', k===sub);
+        document.getElementById('form-'+k).style.display = k===sub ? 'block' : 'none';
+      });
+    }
+    function goTransfer(sub) { switchTab('transfer'); switchSub(sub); }
+    function setVal(id, v) { document.getElementById(id).value = v; if (id === 'tAmt') updateFeePreview(); haptic(10); }
+    function pickComm(btn) { document.querySelectorAll('.comm-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); commSvc = btn.dataset.s; }
+
+    document.getElementById('tCard').addEventListener('input', (e) => { e.target.value = formatCardSpaced(e.target.value); });
+    document.getElementById('newCardInput').addEventListener('input', (e) => { e.target.value = formatCardSpaced(e.target.value); });
+    document.getElementById('addCardNum').addEventListener('input', (e) => { e.target.value = formatCardSpaced(e.target.value); });
+    document.getElementById('quickPhone').addEventListener('input', (e) => { e.target.value = formatUzPhone(e.target.value); });
+    document.getElementById('pNum').addEventListener('input', (e) => { e.target.value = formatUzPhone(e.target.value); });
+
+    function showErr(m) { const el = document.getElementById('errMsg'); el.textContent = m; el.style.display = 'block'; haptic(45); }
+
+    function cycleCategory() {
+      if (!currentReceipt) return;
+      const idx = categories.indexOf(currentReceipt.category || "O'tkazma");
+      currentReceipt.category = categories[(idx + 1) % categories.length];
+      document.getElementById('sCat').textContent = currentReceipt.category;
+      save(); haptic(12);
+    }
+
+    function openSuccessScreen(tx) {
+      currentReceipt = tx;
+      document.getElementById('sTitle').textContent = tx.type === 'in' ? "Balans to'ldirildi" : "Siz o'tkazdingiz";
+      document.getElementById('sAmt').textContent = fmtClean(tx.amount);
+      document.getElementById('sDate').textContent = tx.date;
+      document.getElementById('sTarget').textContent = tx.target;
+      document.getElementById('sDetail').textContent = tx.fee ? `${tx.detail} • Komissiya: ${fmtClean(tx.fee)}` : tx.detail;
+      document.getElementById('sCat').textContent = tx.category || "O'tkazma";
+      document.getElementById('sSenderCard').textContent = `**${last4Card(tx.senderCard)} ${tx.senderName}`;
+      document.getElementById('savePill').textContent = '⭐ Saqlash';
+      const scr = document.getElementById('successScreen');
+      scr.classList.add('show');
+      requestAnimationFrame(() => requestAnimationFrame(() => scr.classList.add('active')));
+      haptic(35);
+    }
+    function closeSuccess() {
+      const scr = document.getElementById('successScreen');
+      scr.classList.remove('active');
+      setTimeout(() => scr.classList.remove('show'), 320);
+    }
+    function openReceiptFromSuccess() {
+      if (!currentReceipt) return;
+      fillReceiptModal(currentReceipt);
+      document.getElementById('receiptModal').classList.add('show');
+    }
+    function saveReceiptText() {
+      if (!currentReceipt) return;
+      const t = `PAYME CHEK\nYuboruvchi: ${currentReceipt.senderName}\nKarta: ${maskCard(currentReceipt.senderCard)}\nSumma: ${fmtClean(currentReceipt.amount)}\nKomissiya: ${fmtNum(currentReceipt.fee || 0)} so'm\nQabul qiluvchi: ${currentReceipt.target}\nSana: ${currentReceipt.date}\nID: ${currentReceipt.id}`;
+      navigator.clipboard?.writeText(t);
+      document.getElementById('savePill').textContent = '✓ Saqlandi';
+    }
+    function shareReceiptText() {
+      if (!currentReceipt) return;
+      const t = `PAYME CHEK | ${currentReceipt.target} | ${fmtClean(currentReceipt.amount)} | ${currentReceipt.id}`;
+      if (navigator.share) navigator.share({ title: 'Payme chek', text: t }).catch(() => {});
+      else { navigator.clipboard?.writeText(t); showToast('Chek nusxalandi', '📋'); }
+    }
+
+    function pushTx(tx) {
+      const c = getCard();
+      tx.senderName = SENDER;
+      tx.senderCard = c.num;
+      tx.fee = tx.fee || 0;
+      history.unshift(tx);
+      save(); render(); openSuccessScreen(tx);
+    }
+
+    function payCard() {
+      const raw = document.getElementById('tCard').value.replace(/\D/g,'');
+      const owner = document.getElementById('tOwner').value.trim();
+      const amt = Number(document.getElementById('tAmt').value);
+      const fee = Math.round(amt * 0.01);
+      const total = amt + fee;
+      const c = getCard();
+      if (raw.length !== 16) return showErr("Karta raqami 16 ta raqam bo'lishi kerak.");
+      if (owner.length < 3) return showErr("Qabul qiluvchi ism-familiyasini kiriting.");
+      if (!amt || amt < 1000 || total > c.bal) return showErr("Summani tekshiring (1% komissiya bilan balans yetarli emas).");
+      c.bal -= total;
+      const earnedCb = Math.round(amt * CASHBACK_RATE * 100) / 100;
+      cashbackBalance = Math.round((cashbackBalance + earnedCb) * 100) / 100;
+      document.getElementById('tCard').value = ''; document.getElementById('tOwner').value = ''; document.getElementById('tAmt').value = '';
+      updateFeePreview();
+      showToast(`+${fmtNum(earnedCb)} so'm keshbek qo'shildi`, '🎁');
+      pushTx({ id:'PM-'+Math.floor(1e8+Math.random()*9e8), type:'out', category:"O'tkazma", status:"Muvaffaqiyatli o'tkazildi", service:"Kartadan kartaga o'tkazma", target:owner, detail:maskCard(raw), amount:amt, fee, date:nowDT() });
+    }
+
+    function payPhone() {
+      const op = document.getElementById('pOp').value;
+      const num = document.getElementById('pNum').value.trim();
+      const amt = Number(document.getElementById('pAmt').value);
+      const c = getCard();
+      if (num.replace(/\D/g,'').length < 9 || !amt || amt < 1000 || amt > c.bal) return showErr("Ma'lumotlarni tekshiring.");
+      c.bal -= amt;
+      const earnedCb = Math.round(amt * CASHBACK_RATE * 100) / 100;
+      cashbackBalance = Math.round((cashbackBalance + earnedCb) * 100) / 100;
+      document.getElementById('pNum').value = ''; document.getElementById('pAmt').value = '';
+      showToast(`+${fmtNum(earnedCb)} so'm keshbek qo'shildi`, '🎁');
+      pushTx({ id:'PM-'+Math.floor(1e8+Math.random()*9e8), type:'out', category:"Mobil aloqa", status:"Muvaffaqiyatli to'landi", service:`Mobil aloqa (${op})`, target:num, detail:op, amount:amt, fee:0, date:nowDT() });
+    }
+
+    function quickPhonePay() {
+      const num = document.getElementById('quickPhone').value.trim();
+      if (num.replace(/\D/g,'').length < 9) return switchTab('transfer');
+      document.getElementById('pNum').value = num; goTransfer('phone');
+    }
+
+    function payComm() {
+      const acc = document.getElementById('cAcc').value.trim();
+      const name = document.getElementById('cName').value.trim();
+      const amt = Number(document.getElementById('cAmt').value);
+      const c = getCard();
+      if (!acc || name.length < 3 || !amt || amt < 1000 || amt > c.bal) return showErr("Ma'lumotlarni to'liq kiriting.");
+      c.bal -= amt;
+      const earnedCb = Math.round(amt * CASHBACK_RATE * 100) / 100;
+      cashbackBalance = Math.round((cashbackBalance + earnedCb) * 100) / 100;
+      document.getElementById('cAcc').value = ''; document.getElementById('cName').value = ''; document.getElementById('cAmt').value = '';
+      showToast(`+${fmtNum(earnedCb)} so'm keshbek qo'shildi`, '🎁');
+      pushTx({ id:'PM-'+Math.floor(1e8+Math.random()*9e8), type:'out', category:"Kommunal", status:"Muvaffaqiyatli to'landi", service:`Kommunal — ${commSvc}`, target:name, detail:`Hisob: ${acc}`, amount:amt, fee:0, date:nowDT() });
+    }
+
+    function openTopup() { document.getElementById('topupModal').classList.add('show'); }
+    function closeTopup() { document.getElementById('topupModal').classList.remove('show'); }
+    function doTopup() {
+      const amt = Number(document.getElementById('topupAmt').value);
+      if (!amt || amt < 1000) return;
+      getCard().bal += amt;
+      document.getElementById('topupAmt').value = '';
+      closeTopup();
+      showToast(`+${fmtClean(amt)} balansga qo'shildi`, '💰');
+      pushTx({ id:'PM-'+Math.floor(1e8+Math.random()*9e8), type:'in', category:"To'ldirish", status:"Balans to'ldirildi", service:"Hisobni to'ldirish", target:SENDER, detail:maskCard(getCard().num), amount:amt, fee:0, date:nowDT() });
+    }
+
+    function fillReceiptModal(tx) {
+      document.getElementById('rSender').textContent = tx.senderName || SENDER;
+      document.getElementById('rCard').textContent = maskCard(tx.senderCard || getCard().num);
+      document.getElementById('rStatus').textContent = tx.status;
+      document.getElementById('rAmt').textContent = (tx.type==='in'?'+':'') + fmtNum(tx.amount) + " so'm";
+      document.getElementById('rSrv').textContent = tx.service;
+      document.getElementById('rTgt').textContent = tx.target;
+      document.getElementById('rDet').textContent = tx.detail;
+      document.getElementById('rFee').textContent = fmtNum(tx.fee || 0) + " so'm";
+      document.getElementById('rDate').textContent = tx.date;
+      document.getElementById('rId').textContent = tx.id;
+      document.getElementById('copyBtn').textContent = 'Nusxalash';
+    }
+    function openReceipt(i) { const tx = history[i]; if (!tx) return; currentReceipt = tx; fillReceiptModal(tx); document.getElementById('receiptModal').classList.add('show'); }
+    function closeReceipt() { document.getElementById('receiptModal').classList.remove('show'); }
+    function copyReceipt() {
+      if (!currentReceipt) return;
+      const t = `PAYME CHEK\nYuboruvchi: ${currentReceipt.senderName}\nKarta: ${maskCard(currentReceipt.senderCard)}\nSumma: ${fmtClean(currentReceipt.amount)}\nKomissiya: ${fmtNum(currentReceipt.fee || 0)} so'm\nXizmat: ${currentReceipt.service}\nQabul qiluvchi: ${currentReceipt.target}\nSana: ${currentReceipt.date}\nID: ${currentReceipt.id}`;
+      navigator.clipboard?.writeText(t);
+      document.getElementById('copyBtn').textContent = 'Nusxalandi ✓';
+    }
+
+    function resetAll() {
+      cards = [
+        { id: 1, type: 'UZCARD', num: '8600000000004590', bal: 10000000 },
+        { id: 2, type: 'HUMO', num: '9860123456789012', bal: 2450000 }
+      ];
+      favorites = DEFAULT_FAVS.slice();
+      cashbackBalance = 0; activeCardIdx = 0; history = []; save(); render();
+      showToast("Ma'lumotlar tiklandi", '🔄');
+    }
+
+    let startY = 0, refreshing = false;
+    function triggerRefresh() {
+      if (refreshing) return;
+      refreshing = true;
+      const ptr = document.getElementById('ptrBar'), bal = document.getElementById('balMain');
+      ptr.classList.add('show'); bal.style.opacity = '.45';
+      setTimeout(() => { tickClock(); render(); bal.style.opacity = '1'; ptr.classList.remove('show'); refreshing = false; }, 700);
+    }
+    const sc = document.getElementById('scrollArea');
+    sc.addEventListener('touchstart', (e) => { startY = e.touches[0].clientY; }, { passive: true });
+    sc.addEventListener('touchend', (e) => { if (sc.scrollTop <= 0 && e.changedTouches[0].clientY - startY > 85) triggerRefresh(); }, { passive: true });
+
+    const savedTheme = localStorage.getItem('pm_v4_theme') || 'payme';
+    document.body.setAttribute('data-theme', savedTheme);
+    if (localStorage.getItem('pm_v4_light') === '1') document.body.classList.add('light');
+
+    setTimeout(() => {
+      document.getElementById('splashScreen').classList.add('hide');
+      if (pinEnabled) document.getElementById('pinScreen').classList.add('show');
+    }, 2000);
+
+    syncPinToggleLabel();
+    tickClock();
+    setInterval(tickClock, 1000);
+    updateFeePreview();
+    render();
+  </script>
+</body>
+</html>
